@@ -2,6 +2,7 @@ package routes
 
 import (
 	"go-ecommerce/handlers"
+	"go-ecommerce/middlewares"
 	"net/http"
 )
 
@@ -18,7 +19,7 @@ func ProductRoutes(){
 				handlers.GetProducts(w, r)
 			}
 		case http.MethodPost:
-			handlers.CreateProduct(w, r)
+			middlewares.AdminAuth(handlers.CreateProduct)(w, r)
 		case http.MethodDelete:
 			handlers.DeleteProduct(w, r)
 		default:
