@@ -7,7 +7,9 @@ import (
 	"go-ecommerce/models"
 	"net/http"
 	"io"
-
+	"github.com/golang-jwt/jwt/v5"
+	"os"
+	"time"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -43,9 +45,22 @@ func LoginAdmin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// ✅ Generate JWT
+	secret := os.Getenv("JWT_SECRET")
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"username": admin.Username,
+		"exp":      time.Now().Add(24 * time.Hour).Unix(), // expires in 1 day
+	})
+	tokenString, err := token.SignedString([]byte(secret))
+	if err != nil {
+		http.Error(w, "Failed to create token", http.StatusInternalServerError)
+		return
+	}
+
 	response := models.AdminResponse{
 		ID:       admin.ID,
 		Username: admin.Username,
+		Token: tokenString,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
