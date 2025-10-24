@@ -21,7 +21,7 @@ func ProductRoutes(){
 		case http.MethodPost:
 			middlewares.AdminAuth(handlers.CreateProduct)(w, r)
 		case http.MethodDelete:
-			handlers.DeleteProduct(w, r)
+			middlewares.AdminAuth(handlers.DeleteProduct)(w, r)
 		default:
 			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		}
